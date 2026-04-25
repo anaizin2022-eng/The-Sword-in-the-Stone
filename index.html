@@ -200,7 +200,7 @@
         
         .stone-group { filter: drop-shadow(0 30px 20px rgba(0,0,0,0.9)); }
 
-        /* 新增：華麗集氣特效 (魔法陣、光柱、衝擊波) */
+        /* 華麗集氣特效 (魔法陣、光柱、衝擊波) */
         .magic-rings {
             position: absolute;
             bottom: 25%; left: 50%;
@@ -509,7 +509,7 @@
     <main id="main-area">
         <canvas id="particle-canvas"></canvas>
 
-        <!-- 新增：魔法陣與光柱 -->
+        <!-- 魔法陣與光柱 -->
         <div class="magic-rings" id="magic-rings">
             <div class="ring r1"></div>
             <div class="ring r2"></div>
@@ -689,7 +689,7 @@
 
             // 拔劍互動綁定 (支援滑鼠與觸控)
             const startPress = (e) => {
-                if(e.type !== 'mousedown') { e.preventDefault(); }
+                if(e.type === 'touchstart') { e.preventDefault(); }
                 if (isProcessing || isPulled || availableHeroes.length === 0) {
                     if(availableHeroes.length === 0 && !isPulled) alert('名冊已空，請重新插入聖劍！');
                     return;
@@ -704,8 +704,11 @@
             };
 
             const endPress = (e) => {
-                if(e.type !== 'mouseup' && e.type !== 'mouseleave') { e.preventDefault(); }
+                // 【核心修復】如果是未按住的狀態，直接返回，避免攔截全域的其他按鈕點擊 (解決手機版 Modal 關不掉的 Bug)
                 if (!isPressing) return;
+                
+                if(e.type === 'touchend' || e.type === 'touchcancel') { e.preventDefault(); }
+
                 isPressing = false;
                 btnPull.classList.remove('active');
                 mainArea.classList.remove('charging');
@@ -965,13 +968,13 @@
 
         // === 串接 Gemini AI ===
         async function fetchQuoteFromGemini(hero) {
-            const prompt = `你是一個負責搞笑 RPG 遊戲的 AI。玩家剛剛拔出了「傳說中的石中劍」，這把聖劍強制選了「${hero}」當天命勇者！
-請「完全代入」【${hero}】的角色設定與口吻，發表一段「超級不情願的 Feedback (得獎感言)」。
-【強制要求】：
-1. 靈魂附體：必須高度結合「${hero}」的真實角色特徵、口頭禪、經典招式或刻板印象！（例如：如果是胖丁，就要提到唱歌或麥克風；皮卡丘要提到十萬伏特；可達鴨要提到頭痛；吉伊卡哇要提到討伐或哭泣等）。如果是不知名的角色，就依照名字字面給予超瞎的人設。
-2. 語氣設定：超好笑、極度崩潰、瘋狂吐槽，死都不想去打魔王。
-3. 荒謬藉口：編造一個「超級瞎且完美符合該角色特性」的藉口，說明自己為什麼會不小心拔出劍（例如：以為是好吃的食物、拿來當麥克風、睡著不小心壓到...等）。每次理由都要極度有創意且絕對不重複！
-4. 字數約 60 - 150 字。
+            const prompt = `你是一個負責搞笑 RPG 遊戲的 AI。玩家剛剛耗盡全身力氣拔出了「傳說中的石中劍」，而這把聖劍極度瞎地強制選了「${hero}」當天命勇者！
+請「完全代入」【${hero}】的靈魂，發表一段「超級不情願、極度崩潰的 Feedback (得獎感言)」。
+【最高強制要求：通靈瞎掰機制】：
+1. 徹底通靈：無論「${hero}」是知名角色、普通人名或無厘頭的名字，都必須根據名字的「字面意思、諧音、最大特徵或刻板印象」為他/她瞎掰一個「超級日常又荒謬的人設與正在做的事」！（例如：皮卡丘正在台電繳電費以為是抽號碼牌、王大明正在寫微積分以為是自動鉛筆、陳阿嬤正在搶超市特價高麗菜以為是贈品）。
+2. 荒謬拔劍理由：必須編造一個「超級瞎且完美符合該人設正在做的事」的藉口，說明自己為什麼會不小心拔出這把劍。每次理由都要極度有創意且絕對不重複！
+3. 語氣設定：超好笑、極度崩潰、瘋狂吐槽，死都不想去打魔王。
+4. 字數約 80 - 150 字，盡情發揮搞笑功力！
 5. 務必使用繁體中文。
 請回傳嚴格的 JSON 格式：{"quote": "得獎感言內容"}`;
 
